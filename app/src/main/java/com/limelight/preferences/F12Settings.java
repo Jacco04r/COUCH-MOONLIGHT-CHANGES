@@ -40,7 +40,7 @@ public class F12Settings {
     private static final String PRESET_FRAME_PACING = "latency";
 
     // Bump to re-apply an updated preset once on the next launch
-    private static final int PRESET_VERSION = 1;
+    private static final int PRESET_VERSION = 2;
     private static final String PRESET_VERSION_KEY = "f12_preset_applied_version";
 
     static void setup(final PreferenceFragment fragment) {
@@ -189,6 +189,9 @@ public class F12Settings {
         prefs.edit()
                 .putString(PreferenceConfiguration.RESOLUTION_PREF_STRING, PRESET_RESOLUTION)
                 .putString(PreferenceConfiguration.FPS_PREF_STRING, PRESET_FPS)
+                // The TV panel is 60 Hz: without this the settings screen drops the 90 FPS
+                // option and resets FPS and bitrate to their defaults
+                .putBoolean(PreferenceConfiguration.UNLOCK_FPS_STRING, true)
                 .putInt(PreferenceConfiguration.BITRATE_PREF_STRING, PRESET_BITRATE_KBPS)
                 .putString("video_format", PRESET_VIDEO_FORMAT)
                 .putString("frame_pacing", PRESET_FRAME_PACING)
