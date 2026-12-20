@@ -667,6 +667,15 @@ public class StreamSettings extends Activity {
                     return true;
                 }
             });
+
+            F12Settings.setup(this);
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            // Refresh the accessibility service status when coming back from system settings
+            F12Settings.updateStatus(this);
         }
     }
 }

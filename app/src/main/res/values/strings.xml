@@ -304,5 +304,18 @@
     <string name="analogscroll_right">Right analog stick</string>
     <string name="analogscroll_left">Left analog stick</string>
     <string name="home_f12_service_label" translatable="false">Moonlight F12: tasto Home → screenshot Steam</string>
-    <string name="home_f12_service_desc" translatable="false">Solo durante uno streaming Moonlight, il tasto Home/Xbox del controller non torna alla home di Android TV ma invia F12 al PC (screenshot di Steam). Fuori dallo streaming il tasto funziona normalmente. Il servizio non legge lo schermo e non raccoglie dati.</string>
+    <string name="home_f12_service_desc" translatable="false">Solo durante uno streaming Moonlight: Home/Xbox del controller invia F12 al PC (screenshot di Steam), Home+Y torna alla home di Android TV, Home+X apre l\'overlay di Steam (Shift+Tab). Fuori dallo streaming il tasto funziona normalmente. Il servizio non legge lo schermo e non raccoglie dati.</string>
+    <string name="f12_category" translatable="false">Moonlight F12</string>
+    <string name="f12_commands_title" translatable="false">Comandi del controller</string>
+    <string name="f12_commands_summary" translatable="false">Home: screenshot Steam · Home+Y: home della TV · Home+X: overlay Steam</string>
+    <string name="f12_commands_text" translatable="false">Durante lo streaming (servizio di accessibilità attivo):\n\n• Home/Xbox (premi e rilascia): screenshot di Steam (F12)\n• Tieni Home/Xbox + premi Y: torna alla home di Android TV\n• Tieni Home/Xbox + premi X: overlay di Steam (Shift+Tab)\n\nLo screenshot parte quando rilasci Home, solo se non hai usato una combinazione.\nTornando alla home della TV lo streaming si chiude, ma il gioco resta aperto sul PC: riaprendo Moonlight F12 riprendi da dove eri.\n\nComandi di Moonlight:\n• Start+Back+LB+RB: esci dallo streaming\n• Tieni premuto Start: attiva/disattiva il controller come mouse (se abilitato nelle impostazioni)\n\nFuori dallo streaming il tasto Home/Xbox funziona normalmente. Il tasto Home del telecomando funziona sempre.</string>
+    <string name="f12_status_title" translatable="false">Servizio tasto Home</string>
+    <string name="f12_status_on" translatable="false">Attivo. Premi per aprire le impostazioni di accessibilità</string>
+    <string name="f12_status_off" translatable="false">NON attivo: premi qui e attiva \"Moonlight F12\" in Accessibilità</string>
+    <string name="f12_no_accessibility_settings" translatable="false">Apri Impostazioni → Preferenze dispositivo → Accessibilità sulla TV</string>
+    <string name="f12_preset_title" translatable="false">Preset ottimizzato per la tua rete</string>
+    <string name="f12_preset_summary" translatable="false">1080p · 60 FPS · 20 Mbps · HEVC automatico · frame pacing bilanciato (Wi-Fi 2,4 GHz)</string>
+    <string name="f12_preset_confirm" translatable="false">Imposta risoluzione 1080p, 60 FPS, bitrate 20 Mbps, codec automatico (HEVC se supportato) e frame pacing bilanciato.\n\nÈ calibrato sui test della tua rete: TV in Wi-Fi a 2,4 GHz con 45–70 Mbit/s reali e picchi di latenza fino a ~55 ms. Il frame pacing bilanciato assorbe questi picchi invece di saltare fotogrammi (scatti), con al massimo un fotogramma di ritardo in più.\n\nSe colleghi la TV via cavo puoi alzare il bitrate a 40–50 Mbps e provare \"Latenza minima\".</string>
+    <string name="f12_preset_applied" translatable="false">Preset applicato</string>
+    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset ottimizzato per la tua rete (1080p60, 20 Mbps, frame pacing bilanciato). Puoi cambiarlo nelle impostazioni.</string>
 </resources>

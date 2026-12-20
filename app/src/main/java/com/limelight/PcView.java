@@ -186,6 +186,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Moonlight F12: apply the network-tuned streaming preset once
+        com.limelight.preferences.F12Settings.applyPresetOnce(this);
+
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
         inForeground = true;

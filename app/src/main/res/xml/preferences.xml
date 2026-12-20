@@ -2,6 +2,21 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar">
 
+    <PreferenceCategory android:title="@string/f12_category"
+        android:key="category_f12">
+        <Preference
+            android:key="f12_controller_commands"
+            android:title="@string/f12_commands_title"
+            android:summary="@string/f12_commands_summary" />
+        <Preference
+            android:key="f12_service_status"
+            android:title="@string/f12_status_title"
+            android:summary="@string/f12_status_off" />
+        <Preference
+            android:key="f12_preset_network"
+            android:title="@string/f12_preset_title"
+            android:summary="@string/f12_preset_summary" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/category_basic_settings"
         android:key="category_basic_settings">
         <ListPreference
