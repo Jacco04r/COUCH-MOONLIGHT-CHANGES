@@ -303,4 +303,6 @@
     <string name="analogscroll_none">None (both sticks move the mouse)</string>
     <string name="analogscroll_right">Right analog stick</string>
     <string name="analogscroll_left">Left analog stick</string>
+    <string name="home_f12_service_label" translatable="false">Moonlight F12: tasto Home → screenshot Steam</string>
+    <string name="home_f12_service_desc" translatable="false">Solo durante uno streaming Moonlight, il tasto Home/Xbox del controller non torna alla home di Android TV ma invia F12 al PC (screenshot di Steam). Fuori dallo streaming il tasto funziona normalmente. Il servizio non legge lo schermo e non raccoglie dati.</string>
 </resources>

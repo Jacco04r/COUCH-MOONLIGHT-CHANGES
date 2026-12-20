@@ -142,7 +142,7 @@ android {
                 }
             }
 
-            applicationId "com.limelight"
+            applicationId "com.limelight.f12"
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
         }
@@ -171,6 +171,15 @@ android {
             // weird crashes due to missing drawable resources
             // when this split is enabled.
             enableSplit = false
+        }
+    }
+
+    signingConfigs {
+        f12 {
+            storeFile rootProject.file("f12-release.jks")
+            storePassword "moonlightf12"
+            keyAlias "f12"
+            keyPassword "moonlightf12"
         }
     }
 
@@ -212,11 +221,18 @@ android {
             //
             // TL;DR: Leave the following line alone!
             applicationIdSuffix ".unofficial"
-            resValue "string", "app_label", "Moonlight"
-            resValue "string", "app_label_root", "Moonlight (Root)"
+            resValue "string", "app_label", "Moonlight F12"
+            resValue "string", "app_label_root", "Moonlight F12 (Root)"
+            signingConfig signingConfigs.f12
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += 'third_party/ShieldControllerExtensions/java'
         }
     }
 
@@ -232,7 +248,7 @@ dependencies {
     implementation 'org.jcodec:jcodec:0.2.5'
     implementation 'com.squareup.okhttp3:okhttp:5.5.1'
     implementation 'org.jmdns:jmdns:3.6.5'
-    implementation 'com.github.cgutman:ShieldControllerExtensions:1.0.1'
+    // ShieldControllerExtensions 1.0.1 built from source (app/third_party) instead of jitpack
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 }

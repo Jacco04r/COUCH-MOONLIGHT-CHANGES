@@ -1061,6 +1061,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     protected void onDestroy() {
         super.onDestroy();
 
+        HomeButtonInterceptService.setActiveConnection(null);
+
         if (controllerHandler != null) {
             controllerHandler.destroy();
         }
@@ -2261,6 +2263,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            HomeButtonInterceptService.setActiveConnection(null);
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -2446,6 +2449,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 connected = true;
                 connecting = false;
+                HomeButtonInterceptService.setActiveConnection(conn);
 
                 // The activity state could have changed before our runnable was scheduled
                 if (isFinishing() || isDestroyed()) {
