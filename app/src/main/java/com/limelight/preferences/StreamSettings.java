@@ -669,13 +669,25 @@ public class StreamSettings extends Activity {
             });
 
             F12Settings.setup(this);
+            valueSummaries = F12Settings.createValueSummaries(this);
         }
+
+        private SharedPreferences.OnSharedPreferenceChangeListener valueSummaries;
 
         @Override
         public void onResume() {
             super.onResume();
             // Refresh the accessibility service status when coming back from system settings
             F12Settings.updateStatus(this);
+            PreferenceManager.getDefaultSharedPreferences(getActivity())
+                    .registerOnSharedPreferenceChangeListener(valueSummaries);
+        }
+
+        @Override
+        public void onPause() {
+            PreferenceManager.getDefaultSharedPreferences(getActivity())
+                    .unregisterOnSharedPreferenceChangeListener(valueSummaries);
+            super.onPause();
         }
     }
 }

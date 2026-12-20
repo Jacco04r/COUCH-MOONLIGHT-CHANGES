@@ -6,14 +6,17 @@
         android:key="category_f12">
         <Preference
             android:key="f12_controller_commands"
+            android:icon="@drawable/ic_pref_gamepad"
             android:title="@string/f12_commands_title"
             android:summary="@string/f12_commands_summary" />
         <Preference
             android:key="f12_service_status"
+            android:icon="@drawable/ic_pref_check"
             android:title="@string/f12_status_title"
             android:summary="@string/f12_status_off" />
         <Preference
             android:key="f12_preset_network"
+            android:icon="@drawable/ic_pref_tune"
             android:title="@string/f12_preset_title"
             android:summary="@string/f12_preset_summary" />
     </PreferenceCategory>
@@ -21,6 +24,7 @@
         android:key="category_basic_settings">
         <ListPreference
             android:key="list_resolution"
+            android:icon="@drawable/ic_pref_resolution"
             android:title="@string/title_resolution_list"
             android:summary="@string/summary_resolution_list"
             android:entries="@array/resolution_names"
@@ -28,6 +32,7 @@
             android:defaultValue="1280x720" />
         <ListPreference
             android:key="list_fps"
+            android:icon="@drawable/ic_pref_speed"
             android:title="@string/title_fps_list"
             android:summary="@string/summary_fps_list"
             android:entries="@array/fps_names"
@@ -35,6 +40,7 @@
             android:defaultValue="60" />
         <com.limelight.preferences.SeekBarPreference
             android:key="seekbar_bitrate_kbps"
+            android:icon="@drawable/ic_pref_wifi"
             android:dialogMessage="@string/summary_seekbar_bitrate"
             seekbar:min="500"
             android:max="150000"
@@ -46,6 +52,7 @@
             android:title="@string/title_seekbar_bitrate" />
         <ListPreference
             android:key="frame_pacing"
+            android:icon="@drawable/ic_pref_timer"
             android:title="@string/title_frame_pacing"
             android:entries="@array/video_frame_pacing_names"
             android:entryValues="@array/video_frame_pacing_values"
@@ -53,12 +60,14 @@
             android:defaultValue="latency" />
         <CheckBoxPreference
             android:key="checkbox_stretch_video"
+            android:icon="@drawable/ic_pref_fullscreen"
             android:title="@string/title_checkbox_stretch_video"
             android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/category_audio_settings">
         <ListPreference
             android:key="list_audio_config"
+            android:icon="@drawable/ic_pref_volume"
             android:title="@string/title_audio_config_list"
             android:summary="@string/summary_audio_config_list"
             android:entries="@array/audio_config_names"
@@ -66,6 +75,7 @@
             android:defaultValue="2" />
         <CheckBoxPreference
             android:key="checkbox_enable_audiofx"
+            android:icon="@drawable/ic_pref_equalizer"
             android:title="@string/title_checkbox_enable_audiofx"
             android:summary="@string/summary_checkbox_enable_audiofx"
             android:defaultValue="false" />

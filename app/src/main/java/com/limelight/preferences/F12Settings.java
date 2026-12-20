@@ -6,11 +6,15 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.widget.Toast;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import com.limelight.HomeButtonInterceptService;
 import com.limelight.R;
@@ -24,15 +28,16 @@ public class F12Settings {
     static final String KEY_COMMANDS = "f12_controller_commands";
     static final String KEY_PRESET = "f12_preset_network";
 
-    // Preset measured for the user's 2.4 GHz Wi-Fi link (45-70 Mbit/s real throughput,
-    // 3 ms median ping with spikes up to ~55 ms). The bitrate leaves wide headroom for the
-    // throughput dips, and "balanced" frame pacing absorbs Wi-Fi jitter instead of dropping
-    // late frames (which shows up as stutter) at the cost of at most one frame of latency.
+    // Preset measured on the user's network (TV on 2.4 GHz Wi-Fi): a UDP test that mimics the
+    // stream (90 frames/s, bursts of 1200-byte packets) showed no loss up to 35 Mbps and loss
+    // starting around 40 Mbps. 25 Mbps keeps ~30% headroom for other devices on the same Wi-Fi
+    // (e.g. Netflix). 90 FPS on the 60 Hz panel is what the user prefers for responsiveness:
+    // with "latency" pacing every displayed frame is the freshest one received.
     private static final String PRESET_RESOLUTION = "1920x1080";
-    private static final String PRESET_FPS = "60";
-    private static final int PRESET_BITRATE_KBPS = 20000;
+    private static final String PRESET_FPS = "90";
+    private static final int PRESET_BITRATE_KBPS = 25000;
     private static final String PRESET_VIDEO_FORMAT = "auto"; // HEVC when the TV decoder supports it
-    private static final String PRESET_FRAME_PACING = "balanced";
+    private static final String PRESET_FRAME_PACING = "latency";
 
     // Bump to re-apply an updated preset once on the next launch
     private static final int PRESET_VERSION = 1;
@@ -89,14 +94,85 @@ public class F12Settings {
         updateStatus(fragment);
     }
 
+    // Preferences whose current value is shown on top of their description
+    private static final String[] VALUE_SUMMARY_KEYS = {
+            PreferenceConfiguration.RESOLUTION_PREF_STRING,
+            PreferenceConfiguration.FPS_PREF_STRING,
+            PreferenceConfiguration.BITRATE_PREF_STRING,
+            "frame_pacing",
+            "video_format",
+            "list_audio_config",
+    };
+
+    /**
+     * Shows "Attuale: <value>" above the description of the main settings and keeps it in
+     * sync while the screen is open. Register the returned listener in onResume and
+     * unregister it in onPause.
+     */
+    static SharedPreferences.OnSharedPreferenceChangeListener createValueSummaries(final PreferenceFragment fragment) {
+        final Map<String, CharSequence> descriptions = new HashMap<>();
+        for (String key : VALUE_SUMMARY_KEYS) {
+            Preference pref = fragment.findPreference(key);
+            if (pref != null) {
+                CharSequence d = pref.getSummary();
+                descriptions.put(key, d != null ? d.toString().replace("%", "%%") : "");
+            }
+        }
+        SharedPreferences.OnSharedPreferenceChangeListener listener = (prefs, key) -> {
+            if (descriptions.containsKey(key)) {
+                refreshValueSummary(fragment, prefs, key, descriptions.get(key));
+            }
+            if (KEY_STATUS.equals(key)) {
+                updateStatus(fragment);
+            }
+        };
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(fragment.getActivity());
+        for (Map.Entry<String, CharSequence> e : descriptions.entrySet()) {
+            refreshValueSummary(fragment, prefs, e.getKey(), e.getValue());
+        }
+        return listener;
+    }
+
+    private static void refreshValueSummary(PreferenceFragment fragment, SharedPreferences prefs,
+                                            String key, CharSequence description) {
+        Preference pref = fragment.findPreference(key);
+        if (pref == null) {
+            return;
+        }
+        String value = null;
+        if (PreferenceConfiguration.BITRATE_PREF_STRING.equals(key)) {
+            int kbps = prefs.getInt(key, PreferenceConfiguration.getDefaultBitrate(fragment.getActivity()));
+            value = (kbps % 1000 == 0 ? String.valueOf(kbps / 1000) : String.valueOf(kbps / 1000f)) + " Mbps";
+        }
+        else if (pref instanceof ListPreference) {
+            ListPreference list = (ListPreference) pref;
+            String stored = prefs.getString(key, list.getValue());
+            int idx = stored != null ? list.findIndexOfValue(stored) : -1;
+            CharSequence[] entries = list.getEntries();
+            if (idx >= 0 && entries != null && idx < entries.length) {
+                value = entries[idx].toString();
+            }
+            else if (stored != null) {
+                value = stored;
+            }
+        }
+        if (value == null) {
+            return;
+        }
+        String text = "Attuale: " + value + (description.length() > 0 ? "\n" + description : "");
+        // ListPreference formats its summary with String.format()
+        pref.setSummary(pref instanceof ListPreference ? text : text.replace("%%", "%"));
+    }
+
     static void updateStatus(PreferenceFragment fragment) {
         Preference status = fragment.findPreference(KEY_STATUS);
         Activity activity = fragment.getActivity();
         if (status == null || activity == null) {
             return;
         }
-        status.setSummary(HomeButtonInterceptService.isEnabled(activity) ?
-                R.string.f12_status_on : R.string.f12_status_off);
+        boolean on = HomeButtonInterceptService.isEnabled(activity);
+        status.setSummary(on ? R.string.f12_status_on : R.string.f12_status_off);
+        status.setIcon(on ? R.drawable.ic_pref_check : R.drawable.ic_pref_warning);
     }
 
     /** Applies the network preset once per PRESET_VERSION (called at app start). */

@@ -314,8 +314,8 @@
     <string name="f12_status_off" translatable="false">NON attivo: premi qui e attiva \"Moonlight F12\" in Accessibilità</string>
     <string name="f12_no_accessibility_settings" translatable="false">Apri Impostazioni → Preferenze dispositivo → Accessibilità sulla TV</string>
     <string name="f12_preset_title" translatable="false">Preset ottimizzato per la tua rete</string>
-    <string name="f12_preset_summary" translatable="false">1080p · 60 FPS · 20 Mbps · HEVC automatico · frame pacing bilanciato (Wi-Fi 2,4 GHz)</string>
-    <string name="f12_preset_confirm" translatable="false">Imposta risoluzione 1080p, 60 FPS, bitrate 20 Mbps, codec automatico (HEVC se supportato) e frame pacing bilanciato.\n\nÈ calibrato sui test della tua rete: TV in Wi-Fi a 2,4 GHz con 45–70 Mbit/s reali e picchi di latenza fino a ~55 ms. Il frame pacing bilanciato assorbe questi picchi invece di saltare fotogrammi (scatti), con al massimo un fotogramma di ritardo in più.\n\nSe colleghi la TV via cavo puoi alzare il bitrate a 40–50 Mbps e provare \"Latenza minima\".</string>
+    <string name="f12_preset_summary" translatable="false">1080p · 90 FPS · 25 Mbps · HEVC · massima reattività</string>
+    <string name="f12_preset_confirm" translatable="false">Imposta 1080p, 90 FPS, bitrate 25 Mbps, codec automatico (HEVC) e frame pacing a latenza minima.\n\nCalibrato sui test della tua rete: la TV riceve senza perdite fino a 35 Mbps a 90 FPS. 25 Mbps lasciano margine se altri dispositivi usano il Wi-Fi (es. Netflix).\n\nLo schermo è a 60 Hz: 90 FPS non aumentano le immagini mostrate ma ogni immagine è più recente, quindi i comandi rispondono prima.</string>
     <string name="f12_preset_applied" translatable="false">Preset applicato</string>
-    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset ottimizzato per la tua rete (1080p60, 20 Mbps, frame pacing bilanciato). Puoi cambiarlo nelle impostazioni.</string>
+    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset per la tua rete (1080p, 90 FPS, 25 Mbps, latenza minima). Puoi cambiarlo nelle impostazioni.</string>
 </resources>
