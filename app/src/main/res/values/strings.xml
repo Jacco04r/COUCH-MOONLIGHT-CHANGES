@@ -313,9 +313,17 @@
     <string name="f12_status_on" translatable="false">Attivo. Premi per aprire le impostazioni di accessibilità</string>
     <string name="f12_status_off" translatable="false">NON attivo: premi qui e attiva \"Moonlight F12\" in Accessibilità</string>
     <string name="f12_no_accessibility_settings" translatable="false">Apri Impostazioni → Preferenze dispositivo → Accessibilità sulla TV</string>
+    <string name="f12_settings_header" translatable="false">Impostazioni</string>
+    <string name="f12_home_hint" translatable="false">Mentre giochi  ·  Home: screenshot  ·  Home+Y: home della TV  ·  Home+X: overlay Steam</string>
+    <string name="f12_pc_online" translatable="false">● In linea</string>
+    <string name="f12_pc_unpaired" translatable="false">● Da abbinare</string>
+    <string name="f12_pc_offline" translatable="false">● Non raggiungibile</string>
+    <string name="f12_pc_unknown" translatable="false">Ricerca…</string>
+    <string name="f12_rumble_title" translatable="false">Vibrazione del controller</string>
+    <string name="f12_rumble_summary" translatable="false">Via Bluetooth può disturbare il Wi-Fi a 2,4 GHz della TV. Lasciala spenta se lo streaming scatta</string>
     <string name="f12_preset_title" translatable="false">Preset ottimizzato per la tua rete</string>
-    <string name="f12_preset_summary" translatable="false">1080p · 90 FPS · 25 Mbps · HEVC · massima reattività</string>
-    <string name="f12_preset_confirm" translatable="false">Imposta 1080p, 90 FPS, bitrate 25 Mbps, codec automatico (HEVC) e frame pacing a latenza minima.\n\nCalibrato sui test della tua rete: la TV riceve senza perdite fino a 35 Mbps a 90 FPS. 25 Mbps lasciano margine se altri dispositivi usano il Wi-Fi (es. Netflix).\n\nLo schermo è a 60 Hz: 90 FPS non aumentano le immagini mostrate ma ogni immagine è più recente, quindi i comandi rispondono prima.</string>
+    <string name="f12_preset_summary" translatable="false">1080p · 60 FPS · 15 Mbps · HEVC · fluidità bilanciata</string>
+    <string name="f12_preset_confirm" translatable="false">Imposta 1080p, 60 FPS, bitrate 15 Mbps, codec automatico (HEVC) e frame pacing bilanciato.\n\n60 FPS corrispondono ai 60 Hz dello schermo. 15 Mbps lasciano più margine al Wi-Fi a 2,4 GHz della TV e agli altri dispositivi. Il frame pacing bilanciato rende il movimento più regolare quando i dati arrivano in ritardo.</string>
     <string name="f12_preset_applied" translatable="false">Preset applicato</string>
-    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset per la tua rete (1080p, 90 FPS, 25 Mbps, latenza minima). Puoi cambiarlo nelle impostazioni.</string>
+    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset per la tua rete (1080p, 60 FPS, 15 Mbps). Vibrazione del controller disattivata. Puoi cambiarli nelle impostazioni.</string>
 </resources>

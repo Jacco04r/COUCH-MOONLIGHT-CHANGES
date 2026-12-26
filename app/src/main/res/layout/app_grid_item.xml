@@ -5,6 +5,7 @@
     android:padding="10dp">
     <ImageView
         android:id="@+id/grid_image"
+        android:background="@drawable/ui_poster"
         android:cropToPadding="false"
         android:scaleType="fitXY"
         android:layout_width="match_parent"

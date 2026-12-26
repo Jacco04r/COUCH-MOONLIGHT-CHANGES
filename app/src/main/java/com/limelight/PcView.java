@@ -120,8 +120,17 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
 
+    private void updateStreamInfo() {
+        // Only present in the landscape layout, and only once the views are initialized
+        android.widget.TextView info = findViewById(R.id.f12_stream_info);
+        if (info != null) {
+            info.setText(com.limelight.preferences.F12Settings.describeStream(this));
+        }
+    }
+
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
+        updateStreamInfo();
 
         UiHelper.notifyNewRootView(this);
 
@@ -310,6 +319,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         UiHelper.showDecoderCrashDialog(this);
 
         inForeground = true;
+        updateStreamInfo();
         startComputerUpdates();
     }
 

@@ -30,17 +30,17 @@ public class F12Settings {
 
     // Preset measured on the user's network (TV on 2.4 GHz Wi-Fi): a UDP test that mimics the
     // stream (90 frames/s, bursts of 1200-byte packets) showed no loss up to 35 Mbps and loss
-    // starting around 40 Mbps. 25 Mbps keeps ~30% headroom for other devices on the same Wi-Fi
-    // (e.g. Netflix). 90 FPS on the 60 Hz panel is what the user prefers for responsiveness:
-    // with "latency" pacing every displayed frame is the freshest one received.
+    // starting around 40 Mbps. During real play the link still has short stalls (up to ~150 ms)
+    // that no bitrate avoids, so the preset uses 60 FPS (the panel's refresh rate) at 15 Mbps,
+    // with "balanced" pacing to absorb jitter.
     private static final String PRESET_RESOLUTION = "1920x1080";
-    private static final String PRESET_FPS = "90";
-    private static final int PRESET_BITRATE_KBPS = 25000;
+    private static final String PRESET_FPS = "60";
+    private static final int PRESET_BITRATE_KBPS = 15000;
     private static final String PRESET_VIDEO_FORMAT = "auto"; // HEVC when the TV decoder supports it
-    private static final String PRESET_FRAME_PACING = "latency";
+    private static final String PRESET_FRAME_PACING = "balanced";
 
     // Bump to re-apply an updated preset once on the next launch
-    private static final int PRESET_VERSION = 2;
+    private static final int PRESET_VERSION = 3;
     private static final String PRESET_VERSION_KEY = "f12_preset_applied_version";
 
     static void setup(final PreferenceFragment fragment) {
@@ -164,6 +164,14 @@ public class F12Settings {
         pref.setSummary(pref instanceof ListPreference ? text : text.replace("%%", "%"));
     }
 
+    /** Short description of the active streaming settings, e.g. "1080p · 60 FPS · 15 Mbps". */
+    public static String describeStream(Context context) {
+        PreferenceConfiguration config = PreferenceConfiguration.readPreferences(context);
+        String mbps = config.bitrate % 1000 == 0 ?
+                String.valueOf(config.bitrate / 1000) : String.valueOf(config.bitrate / 1000f);
+        return config.height + "p · " + config.fps + " FPS · " + mbps + " Mbps";
+    }
+
     static void updateStatus(PreferenceFragment fragment) {
         Preference status = fragment.findPreference(KEY_STATUS);
         Activity activity = fragment.getActivity();
@@ -190,7 +198,7 @@ public class F12Settings {
                 .putString(PreferenceConfiguration.RESOLUTION_PREF_STRING, PRESET_RESOLUTION)
                 .putString(PreferenceConfiguration.FPS_PREF_STRING, PRESET_FPS)
                 // The TV panel is 60 Hz: without this the settings screen drops the 90 FPS
-                // option and resets FPS and bitrate to their defaults
+                // option for users who want to select it manually
                 .putBoolean(PreferenceConfiguration.UNLOCK_FPS_STRING, true)
                 .putInt(PreferenceConfiguration.BITRATE_PREF_STRING, PRESET_BITRATE_KBPS)
                 .putString("video_format", PRESET_VIDEO_FORMAT)

@@ -162,6 +162,9 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
     @Override
     public void populateView(View parentView, ImageView imgView, ProgressBar prgView, TextView txtView, ImageView overlayView, AppView.AppObject obj) {
+        // Round the corners of the box art to match its background shape
+        imgView.setClipToOutline(true);
+
         // Let the cached asset loader handle it
         loader.populateImageView(obj.app, imgView, txtView);
 

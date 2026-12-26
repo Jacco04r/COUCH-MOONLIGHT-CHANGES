@@ -14,6 +14,12 @@
             android:icon="@drawable/ic_pref_check"
             android:title="@string/f12_status_title"
             android:summary="@string/f12_status_off" />
+        <CheckBoxPreference
+            android:key="f12_gamepad_rumble"
+            android:icon="@drawable/ic_pref_gamepad"
+            android:title="@string/f12_rumble_title"
+            android:summary="@string/f12_rumble_summary"
+            android:defaultValue="false" />
         <Preference
             android:key="f12_preset_network"
             android:icon="@drawable/ic_pref_tune"

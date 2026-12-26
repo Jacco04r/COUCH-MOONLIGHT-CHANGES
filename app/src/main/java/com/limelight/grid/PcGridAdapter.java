@@ -89,5 +89,20 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         else {
             overlayView.setVisibility(View.GONE);
         }
+
+        TextView statusView = parentView.findViewById(R.id.grid_status);
+        int statusText, statusColor;
+        if (obj.details.state == ComputerDetails.State.ONLINE) {
+            boolean unpaired = obj.details.pairState == PairingManager.PairState.NOT_PAIRED;
+            statusText = unpaired ? R.string.f12_pc_unpaired : R.string.f12_pc_online;
+            statusColor = unpaired ? R.color.ui_warning : R.color.ui_online;
+        }
+        else {
+            statusText = obj.details.state == ComputerDetails.State.OFFLINE ?
+                    R.string.f12_pc_offline : R.string.f12_pc_unknown;
+            statusColor = R.color.ui_offline;
+        }
+        statusView.setText(statusText);
+        statusView.setTextColor(context.getResources().getColor(statusColor));
     }
 }
