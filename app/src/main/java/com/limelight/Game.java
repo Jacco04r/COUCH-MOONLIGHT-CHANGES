@@ -2521,8 +2521,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             return;
         }
 
-        LimeLog.info(String.format((Locale)null, "Rumble on gamepad %d: %04x %04x", controllerNumber, lowFreqMotor, highFreqMotor));
-
         controllerHandler.handleRumble(controllerNumber, lowFreqMotor, highFreqMotor);
     }
 
@@ -2531,8 +2529,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         if (prefConfig.disableRumble) {
             return;
         }
-
-        LimeLog.info(String.format((Locale)null, "Rumble on gamepad triggers %d: %04x %04x", controllerNumber, leftTrigger, rightTrigger));
 
         controllerHandler.handleRumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
     }

@@ -22,6 +22,7 @@ import android.os.CombinedVibration;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -126,7 +127,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final HandlerThread backgroundHandlerThread;
     private final Handler backgroundThreadHandler;
     private boolean hasGameController;
-    private boolean stopped = false;
+    private volatile boolean stopped = false;
+
+    // Last state sent for each controller number, used to avoid sending identical packets
+    private final long[][] lastSentState = new long[MAX_GAMEPADS_FOR_DEDUP][];
+    private static final int MAX_GAMEPADS_FOR_DEDUP = 16;
+
+    // Minimum time between vibration changes on controllers without amplitude control
+    private static final int LEGACY_RUMBLE_INTERVAL_MS = 100;
 
     private final PreferenceConfiguration prefConfig;
     private short currentControllers, initialControllers;
@@ -420,6 +428,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // We must do this after clearing the currentControllers entry so this
         // causes the device to be removed on the server PC.
         if (context.assignedControllerNumber) {
+            forgetLastSentState(context.controllerNumber);
             conn.sendControllerInput(context.controllerNumber, getActiveControllerMask(),
                     (short) 0,
                     (byte) 0, (byte) 0,
@@ -1206,6 +1215,44 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
     }
 
+    // Analog noise inside the deadzone produces a stream of events that all map to the same
+    // state. Input is sent reliably, so repeating an unchanged state only wastes airtime.
+    private boolean isNewControllerState(short controllerNumber, short activeMask, int inputMap,
+                                         byte leftTrigger, byte rightTrigger,
+                                         short leftStickX, short leftStickY,
+                                         short rightStickX, short rightStickY) {
+        if (controllerNumber < 0 || controllerNumber >= lastSentState.length) {
+            return true;
+        }
+
+        long buttons = ((long)inputMap << 32) | ((activeMask & 0xFFFFL) << 16) |
+                ((leftTrigger & 0xFFL) << 8) | (rightTrigger & 0xFFL);
+        long sticks = ((leftStickX & 0xFFFFL) << 48) | ((leftStickY & 0xFFFFL) << 32) |
+                ((rightStickX & 0xFFFFL) << 16) | (rightStickY & 0xFFFFL);
+
+        synchronized (lastSentState) {
+            long[] last = lastSentState[controllerNumber];
+            if (last == null) {
+                lastSentState[controllerNumber] = new long[] { buttons, sticks };
+                return true;
+            }
+            if (last[0] == buttons && last[1] == sticks) {
+                return false;
+            }
+            last[0] = buttons;
+            last[1] = sticks;
+            return true;
+        }
+    }
+
+    private void forgetLastSentState(short controllerNumber) {
+        if (controllerNumber >= 0 && controllerNumber < lastSentState.length) {
+            synchronized (lastSentState) {
+                lastSentState[controllerNumber] = null;
+            }
+        }
+    }
+
     private void sendControllerInputPacket(GenericControllerContext originalContext) {
         assignControllerNumberIfNeeded(originalContext);
 
@@ -1305,10 +1352,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 }
             }
 
+            forgetLastSentState(controllerNumber);
             conn.sendControllerInput(controllerNumber, getActiveControllerMask(),
                     (short)0, (byte)0, (byte)0, (short)0, (short)0, (short)0, (short)0);
         }
-        else {
+        else if (isNewControllerState(controllerNumber, getActiveControllerMask(), inputMap,
+                leftTrigger, rightTrigger, leftStickX, leftStickY, rightStickX, rightStickY)) {
             conn.sendControllerInput(controllerNumber, getActiveControllerMask(),
                     inputMap,
                     leftTrigger, rightTrigger,
@@ -2083,7 +2132,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 // If all else fails, we have to try the old Vibrator API
                 else if (deviceContext.vibrator != null) {
                     vibrated = true;
-                    rumbleSingleVibrator(deviceContext.vibrator, deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && deviceContext.vibrator.hasAmplitudeControl()) {
+                        rumbleSingleVibrator(deviceContext.vibrator, deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                    }
+                    else {
+                        deviceContext.queueLegacyRumble();
+                    }
                 }
             }
         }
@@ -3016,6 +3070,75 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             }
         };
 
+        private int pendingRumbleLevel, appliedRumbleLevel;
+        private long lastRumbleTime;
+        private boolean rumbleScheduled;
+
+        private final Runnable legacyRumbleRunnable = new Runnable() {
+            @Override
+            public void run() {
+                int level;
+                synchronized (InputDeviceContext.this) {
+                    rumbleScheduled = false;
+                    level = pendingRumbleLevel;
+                    if (stopped || level == appliedRumbleLevel) {
+                        return;
+                    }
+                    appliedRumbleLevel = level;
+                    lastRumbleTime = SystemClock.uptimeMillis();
+                }
+
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .build();
+                switch (level) {
+                    case 0:
+                        vibrator.cancel();
+                        break;
+                    case 1:
+                        vibrator.vibrate(new long[]{0, 20, 60}, 0, attributes);
+                        break;
+                    case 2:
+                        vibrator.vibrate(new long[]{0, 40, 40}, 0, attributes);
+                        break;
+                    default:
+                        vibrator.vibrate(60000, attributes);
+                        break;
+                }
+            }
+        };
+
+        // Without amplitude control (always the case for gamepads before Android 12) the strength
+        // is emulated by switching the motors on and off. Doing that every 20 ms and restarting it
+        // for every rumble message floods the Bluetooth link, which shares the 2.4 GHz band (and
+        // often the antenna) with the Wi-Fi that is receiving the stream. Use 3 strength levels
+        // with slower pulses, only act on level changes, and limit how often they are applied.
+        void queueLegacyRumble() {
+            int amplitude = Math.min(255, (int)((((lowFreqMotor >> 8) & 0xFF) * 0.80) +
+                    (((highFreqMotor >> 8) & 0xFF) * 0.33)));
+            int level = amplitude < 12 ? 0 : amplitude < 70 ? 1 : amplitude < 140 ? 2 : 3;
+
+            synchronized (InputDeviceContext.this) {
+                if (level == pendingRumbleLevel) {
+                    // Already applied or about to be
+                    return;
+                }
+                pendingRumbleLevel = level;
+
+                if (level == 0) {
+                    // Always stop immediately
+                    backgroundThreadHandler.removeCallbacks(legacyRumbleRunnable);
+                    rumbleScheduled = true;
+                    backgroundThreadHandler.post(legacyRumbleRunnable);
+                }
+                else if (!rumbleScheduled) {
+                    long delay = lastRumbleTime + LEGACY_RUMBLE_INTERVAL_MS - SystemClock.uptimeMillis();
+                    rumbleScheduled = true;
+                    backgroundThreadHandler.postDelayed(legacyRumbleRunnable, Math.max(0, delay));
+                }
+            }
+        }
+
         public final Runnable enableSensorRunnable = new Runnable() {
             @Override
             public void run() {
@@ -3064,6 +3187,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         @Override
         public void destroy() {
             super.destroy();
+
+            backgroundThreadHandler.removeCallbacks(legacyRumbleRunnable);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && vibratorManager != null) {
                 vibratorManager.cancel();

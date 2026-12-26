@@ -41,6 +41,10 @@ LOCAL_PATH := $(MY_LOCAL_PATH)
 include $(CLEAR_VARS)
 LOCAL_MODULE    := moonlight-core
 
+# On armeabi-v7a the NDK builds release code as Thumb with -Oz (optimized for size) by
+# default. Many Android TVs are 32-bit only, so use ARM mode, which is built with -O2.
+LOCAL_ARM_MODE  := arm
+
 LOCAL_SRC_FILES := moonlight-common-c/src/AudioStream.c \
                    moonlight-common-c/src/ByteBuffer.c \
                    moonlight-common-c/src/Connection.c \

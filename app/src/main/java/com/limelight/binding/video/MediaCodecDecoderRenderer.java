@@ -113,6 +113,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int lastFrameNumber;
     private long baseTimestampUs;
     private int refreshRate;
+    private long appVsyncOffsetNanos;
+    private int framesUntilVsyncOffsetRefresh;
+    private boolean submitThreadPrioritySet;
     private PreferenceConfiguration prefs;
 
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
@@ -952,7 +955,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return;
         }
 
-        frameTimeNanos -= UiHelper.getDisplay(activity).getAppVsyncOffsetNanos();
+        // The offset only changes with the display mode, so don't query the display every frame
+        if (framesUntilVsyncOffsetRefresh-- <= 0) {
+            appVsyncOffsetNanos = UiHelper.getDisplay(activity).getAppVsyncOffsetNanos();
+            framesUntilVsyncOffsetRefresh = 60;
+        }
+        frameTimeNanos -= appVsyncOffsetNanos;
 
         // Don't render unless a new frame is due. This prevents microstutter when streaming
         // at a frame rate that doesn't match the display (such as 60 FPS on 120 Hz).
@@ -999,7 +1007,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
 
         // We use a separate thread to avoid any main thread delays from delaying rendering
-        choreographerHandlerThread = new HandlerThread("Video - Choreographer", Process.THREAD_PRIORITY_DEFAULT + Process.THREAD_PRIORITY_MORE_FAVORABLE);
+        choreographerHandlerThread = new HandlerThread("Video - Choreographer", Process.THREAD_PRIORITY_DISPLAY);
         choreographerHandlerThread.start();
 
         // Start the frame callbacks
@@ -1350,6 +1358,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (stopping) {
             // Don't bother if we're stopping
             return MoonBridge.DR_OK;
+        }
+
+        // Feed the decoder with the same priority used by the thread that renders its output
+        if (!submitThreadPrioritySet) {
+            submitThreadPrioritySet = true;
+            try {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
+            } catch (SecurityException | IllegalArgumentException e) {
+                e.printStackTrace();
+            }
         }
 
         if (lastFrameNumber == 0) {
