@@ -319,11 +319,11 @@
     <string name="f12_pc_unpaired" translatable="false">● Da abbinare</string>
     <string name="f12_pc_offline" translatable="false">● Non raggiungibile</string>
     <string name="f12_pc_unknown" translatable="false">Ricerca…</string>
-    <string name="f12_rumble_title" translatable="false">Vibrazione del controller</string>
-    <string name="f12_rumble_summary" translatable="false">Via Bluetooth può disturbare il Wi-Fi a 2,4 GHz della TV. Lasciala spenta se lo streaming scatta</string>
+    <string name="f12_rumble_title" translatable="false">Disattiva vibrazione</string>
+    <string name="f12_rumble_summary" translatable="false">Attiva questa voce solo se lo streaming scatta: la vibrazione via Bluetooth può disturbare il Wi-Fi a 2,4 GHz della TV</string>
     <string name="f12_preset_title" translatable="false">Preset ottimizzato per la tua rete</string>
     <string name="f12_preset_summary" translatable="false">1080p · 60 FPS · 15 Mbps · HEVC · fluidità bilanciata</string>
     <string name="f12_preset_confirm" translatable="false">Imposta 1080p, 60 FPS, bitrate 15 Mbps, codec automatico (HEVC) e frame pacing bilanciato.\n\n60 FPS corrispondono ai 60 Hz dello schermo. 15 Mbps lasciano più margine al Wi-Fi a 2,4 GHz della TV e agli altri dispositivi. Il frame pacing bilanciato rende il movimento più regolare quando i dati arrivano in ritardo.</string>
     <string name="f12_preset_applied" translatable="false">Preset applicato</string>
-    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset per la tua rete (1080p, 60 FPS, 15 Mbps). Vibrazione del controller disattivata. Puoi cambiarli nelle impostazioni.</string>
+    <string name="f12_preset_auto_applied" translatable="false">Moonlight F12: applicato il preset per la tua rete (1080p, 60 FPS, 15 Mbps). Puoi cambiarlo nelle impostazioni.</string>
 </resources>

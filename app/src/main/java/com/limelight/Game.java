@@ -2517,7 +2517,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void rumble(short controllerNumber, short lowFreqMotor, short highFreqMotor) {
-        if (!prefConfig.gamepadRumble) {
+        if (prefConfig.disableRumble) {
             return;
         }
 
@@ -2528,7 +2528,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void rumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        if (!prefConfig.gamepadRumble) {
+        if (prefConfig.disableRumble) {
             return;
         }
 
