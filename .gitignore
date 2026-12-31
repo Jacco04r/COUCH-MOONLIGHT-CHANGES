@@ -46,3 +46,8 @@ app/.externalNativeBuild/
 # Prebuilt dependencies
 libs/
 f12-release.jks
+
+# Release signing (never commit these)
+*.jks
+*.keystore
+keystore.properties

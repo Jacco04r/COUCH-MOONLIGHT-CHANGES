@@ -174,12 +174,19 @@ android {
         }
     }
 
+    // Release signing data stays out of the repository: without keystore.properties
+    // the release build is signed with the local debug key.
+    def keystoreFile = rootProject.file("keystore.properties")
     signingConfigs {
-        f12 {
-            storeFile rootProject.file("f12-release.jks")
-            storePassword "moonlightf12"
-            keyAlias "f12"
-            keyPassword "moonlightf12"
+        if (keystoreFile.exists()) {
+            f12 {
+                def props = new Properties()
+                keystoreFile.withInputStream { props.load(it) }
+                storeFile rootProject.file(props.storeFile)
+                storePassword props.storePassword
+                keyAlias props.keyAlias
+                keyPassword props.keyPassword
+            }
         }
     }
 
@@ -223,7 +230,7 @@ android {
             applicationIdSuffix ".unofficial"
             resValue "string", "app_label", "Moonlight F12"
             resValue "string", "app_label_root", "Moonlight F12 (Root)"
-            signingConfig signingConfigs.f12
+            signingConfig keystoreFile.exists() ? signingConfigs.f12 : signingConfigs.debug
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
