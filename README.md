@@ -1,8 +1,8 @@
-# Moonlight F12
+# Moonlight dal Divano
 
-**Giocare ai giochi del PC dal divano, sulla TV, con il controller collegato alla TV via Bluetooth.**
+**I giochi del tuo PC sulla TV, con il controller collegato alla TV via Bluetooth.**
 
-Moonlight F12 è una versione modificata di [Moonlight per Android](https://github.com/moonlight-stream/moonlight-android), pensata per Android TV. Il gioco gira sul PC, l'immagine arriva alla TV tramite la rete di casa e i comandi del controller tornano al PC.
+L'app si chiama **Moonlight F12**: è una versione modificata di [Moonlight per Android](https://github.com/moonlight-stream/moonlight-android), pensata per Android TV. Il gioco gira sul PC, l'immagine arriva alla TV tramite la rete di casa e i comandi del controller tornano al PC.
 
 > **Fatto principalmente da un'IA.** Codice, strumenti e guida sono stati scritti in gran parte da **Claude Opus**, l'IA di Anthropic. L'idea, le scelte e le prove su PC e TV veri sono di chi ha creato questa repository. Vedi [Chi l'ha fatto](#chi-lha-fatto).
 
