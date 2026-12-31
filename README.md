@@ -1,6 +1,6 @@
-# Moonlight dal Divano
+# Couch Moonlight
 
-**I giochi del tuo PC sulla TV, con il controller collegato alla TV via Bluetooth.**
+**Moonlight dal divano: i giochi del tuo PC sulla TV, con il controller collegato alla TV via Bluetooth.**
 
 L'app si chiama **Moonlight F12**: è una versione modificata di [Moonlight per Android](https://github.com/moonlight-stream/moonlight-android), pensata per Android TV. Il gioco gira sul PC, l'immagine arriva alla TV tramite la rete di casa e i comandi del controller tornano al PC.
 
@@ -47,7 +47,7 @@ Inoltre:
 3. Selezionalo sulla TV.
 
 ### 3. Installa l'app sulla TV
-Scarica l'APK dalla pagina **Releases** di questa repository, se presente, oppure [compilalo](#compilare-lapp).
+Scarica l'APK dalla pagina [Releases](https://github.com/Jacco04r/COUCH-MOONLIGHT-CHANGES/releases), se presente, oppure [compilalo](#compilare-lapp).
 
 **Dal PC, via rete (ADB):**
 1. Sulla TV: **Impostazioni → Preferenze dispositivo → Informazioni**, premi 7 volte su **Build**.
@@ -115,8 +115,8 @@ Sono nella cartella [`strumenti-pc`](strumenti-pc). Non servono per giocare.
 Servono JDK 21, Android SDK e NDK `30.0.16248370`.
 
 ```
-git clone --recursive <indirizzo di questa repository>
-cd <cartella>
+git clone --recursive https://github.com/Jacco04r/COUCH-MOONLIGHT-CHANGES.git
+cd COUCH-MOONLIGHT-CHANGES
 ./gradlew assembleNonRootRelease
 ```
 
